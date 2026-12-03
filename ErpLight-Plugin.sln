@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plugins", "plugins", "{12FFBFCC-BE05-41FB-9C91-1403A2FBD5ED}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Finance", "Finance", "{62E4E9F4-B3EB-46C4-8042-DFABD5F0C2D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Finance", "plugins\Finance\ERP.Plugin.Finance\ERP.Plugin.Finance.csproj", "{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{BE5CD70E-E983-4575-A063-A7BA5E53B98A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Finance.Tests", "tests\ERP.Plugin.Finance.Tests\ERP.Plugin.Finance.Tests.csproj", "{7F95420A-39CE-42DA-A6CB-AA77B933A3F8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F95420A-39CE-42DA-A6CB-AA77B933A3F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F95420A-39CE-42DA-A6CB-AA77B933A3F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F95420A-39CE-42DA-A6CB-AA77B933A3F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F95420A-39CE-42DA-A6CB-AA77B933A3F8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{62E4E9F4-B3EB-46C4-8042-DFABD5F0C2D5} = {12FFBFCC-BE05-41FB-9C91-1403A2FBD5ED}
+		{6702AAF9-4E7D-4BEF-B21C-6BEC5093AB7F} = {62E4E9F4-B3EB-46C4-8042-DFABD5F0C2D5}
+		{7F95420A-39CE-42DA-A6CB-AA77B933A3F8} = {BE5CD70E-E983-4575-A063-A7BA5E53B98A}
+	EndGlobalSection
+EndGlobal
