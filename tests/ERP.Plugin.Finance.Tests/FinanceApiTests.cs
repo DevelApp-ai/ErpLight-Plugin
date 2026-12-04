@@ -1,3 +1,4 @@
+using ERP.Plugin.Finance.Services;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -83,7 +84,9 @@ public class FinanceApiTests
 
         public ICollection<EndpointDataSource> DataSources => _dataSources;
 
-        public IServiceProvider ServiceProvider { get; } = new ServiceCollection().BuildServiceProvider();
+        public IServiceProvider ServiceProvider { get; } = new ServiceCollection()
+            .AddScoped<IInvoiceService, InvoiceService>()
+            .BuildServiceProvider();
 
         public IApplicationBuilder CreateApplicationBuilder() => new ApplicationBuilder(ServiceProvider);
     }

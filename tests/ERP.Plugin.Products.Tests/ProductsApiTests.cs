@@ -1,7 +1,10 @@
+using ERP.Plugin.Products.Data;
+using ERP.Plugin.Products.Services;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -85,7 +88,10 @@ public class ProductsApiTests
 
         public ICollection<EndpointDataSource> DataSources => _dataSources;
 
-        public IServiceProvider ServiceProvider { get; } = new ServiceCollection().BuildServiceProvider();
+        public IServiceProvider ServiceProvider { get; } = new ServiceCollection()
+            .AddScoped<IProductCatalogService, ProductCatalogService>()
+            .AddDbContext<ProductsDbContext>()
+            .BuildServiceProvider();
 
         public IApplicationBuilder CreateApplicationBuilder() => new ApplicationBuilder(ServiceProvider);
     }

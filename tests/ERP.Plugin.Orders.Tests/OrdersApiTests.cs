@@ -1,3 +1,4 @@
+using ERP.Plugin.Orders.Services;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -84,7 +85,9 @@ public class OrdersApiTests
 
         public ICollection<EndpointDataSource> DataSources => _dataSources;
 
-        public IServiceProvider ServiceProvider { get; } = new ServiceCollection().BuildServiceProvider();
+        public IServiceProvider ServiceProvider { get; } = new ServiceCollection()
+            .AddScoped<IOrderService, OrderService>()
+            .BuildServiceProvider();
 
         public IApplicationBuilder CreateApplicationBuilder() => new ApplicationBuilder(ServiceProvider);
     }
