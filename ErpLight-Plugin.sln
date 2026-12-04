@@ -39,15 +39,15 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Party.Tests", "t
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HR", "HR", "{7C2E9B41-5A8D-4E30-9F14-6B0DA3C5E29A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.HR", "plugins\\HR\\ERP.Plugin.HR\\ERP.Plugin.HR.csproj", "{9D4F1A63-2C7B-4E89-8A51-3E6CB2D0F417}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.HR", "plugins\HR\ERP.Plugin.HR\ERP.Plugin.HR.csproj", "{9D4F1A63-2C7B-4E89-8A51-3E6CB2D0F417}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.HR.Tests", "tests\\ERP.Plugin.HR.Tests\\ERP.Plugin.HR.Tests.csproj", "{B1A5D734-9E42-4C61-B5D0-8A93E4C6F158}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.HR.Tests", "tests\ERP.Plugin.HR.Tests\ERP.Plugin.HR.Tests.csproj", "{B1A5D734-9E42-4C61-B5D0-8A93E4C6F158}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Projects", "Projects", "{C6F3A082-4D15-4B97-9A6E-5F28D1B7E03C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects", "plugins\\Projects\\ERP.Plugin.Projects\\ERP.Plugin.Projects.csproj", "{2E8B5C91-7A64-4F2D-B3E7-9C05A6D8F429}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects", "plugins\Projects\ERP.Plugin.Projects\ERP.Plugin.Projects.csproj", "{2E8B5C91-7A64-4F2D-B3E7-9C05A6D8F429}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects.Tests", "tests\\ERP.Plugin.Projects.Tests\\ERP.Plugin.Projects.Tests.csproj", "{5D7C2E08-9B41-4A83-8E60-2F94B5C7D613}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects.Tests", "tests\ERP.Plugin.Projects.Tests\ERP.Plugin.Projects.Tests.csproj", "{5D7C2E08-9B41-4A83-8E60-2F94B5C7D613}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
