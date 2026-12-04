@@ -13,5 +13,10 @@ orders and fulfillment.
 - JSON Schema: `OrdersSchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M7).
+- REST API: read-only minimal-API endpoints under `/api/orders`
+  (milestone M9, behind the `Plugin-Orders` policy):
+  `GET /api/orders/{orderId}`, `GET /api/orders/by-customer/{customerId}`
+  and `GET /api/orders/by-status/{status}` (`IOrderService`, via
+  `OrdersApi`); served by the host in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Orders` (GitHub Packages + NuGet.org).

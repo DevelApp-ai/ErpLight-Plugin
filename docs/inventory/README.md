@@ -15,5 +15,11 @@ and low-stock alerts.
 - JSON Schema: `InventorySchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M8).
+- REST API: read-only minimal-API endpoints under `/api/inventory`
+  (milestone M9, behind the `Plugin-Inventory` policy):
+  `GET /api/inventory/products`,
+  `GET /api/inventory/products/{productId}` and
+  `GET /api/inventory/low-stock` (`IInventoryService`, via
+  `InventoryApi`); served by the host in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Inventory` (GitHub Packages + NuGet.org).

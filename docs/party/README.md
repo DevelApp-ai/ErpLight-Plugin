@@ -14,5 +14,10 @@ and communication events.
 - JSON Schema: `PartySchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so
   data-entry forms validate against the database (milestone M7).
+- REST API: read-only minimal-API endpoints under `/api/party`
+  (milestone M9, behind the `Plugin-Party` policy):
+  `GET /api/party/parties`, `GET /api/party/parties/{partyId}` and
+  `GET /api/party/customers` (party schema, via `PartyApi`); served by
+  the host in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Party` (GitHub Packages + NuGet.org).
