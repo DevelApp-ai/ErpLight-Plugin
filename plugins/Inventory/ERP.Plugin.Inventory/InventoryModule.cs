@@ -1,31 +1,62 @@
+using ERP.Plugin.Inventory.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
 using ERP.Plugin.Inventory.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace ERP.Plugin.Inventory;
 
 /// <summary>
 /// Inventory module plugin that provides inventory management capabilities.
+/// DMR wave 2 (TDS v2.0 §5, milestone M8) adds EF Core persistence for the
+/// shipment (DMR 5-x) entities, exposed as JSON Schema via
+/// <see cref="InventorySchemaProvider"/>.
 /// </summary>
-public class InventoryModule : IPluginModule, INavigationProvider
+public class InventoryModule : IPluginModule, INavigationProvider, IDataModule
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "Inventory";
     public string DisplayName => "Inventory Module";
-    
+
     // IPluginClass properties (required by RuntimePluggableClassFactory)
     public IdentifierString Name => "InventoryModule";
     public NamespaceString Module => "Inventory";
     public string Description => "Inventory Module - Provides inventory management capabilities including products, stock levels, and alerts";
-    public SemanticVersionNumber Version => "1.0.0";
+    public SemanticVersionNumber Version => "1.1.0";
+
+    // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
+    // schema per plugin; the host's PersistenceMigrationService migrates or
+    // EnsureCreates this schema at startup. Plugin migrations land with the
+    // persistence hardening pass; EnsureCreated is the interim.
+    public string Schema => "inventory";
+    public Type DbContextType => typeof(InventoryDbContext);
+    public string? MigrationsAssembly => null;
 
     public void ConfigureServices(IServiceCollection services)
     {
         // Register inventory-specific services
         services.AddScoped<IInventoryService, InventoryService>();
+
+        // Persistence (M8): registered with the service-provider overload so
+        // the connection string is resolved from the host's IConfiguration at
+        // first use (the host may have rewritten it from OpenBao secrets, M3).
+        services.AddDbContext<InventoryDbContext>((provider, options) =>
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? "Host=localhost;Port=5432;Database=erplight;Username=postgres;Password=postgres";
+            options.UseNpgsql(connectionString);
+        });
+
+        // Schema provider (ISchemaProvider, M7 pattern): per-module JSON
+        // Schema for the M9 plugin API surface and the M10 Postmaster schema
+        // gateway.
+        services.AddSingleton<InventorySchemaProvider>();
+        services.AddSingleton<ISchemaProvider>(provider => provider.GetRequiredService<InventorySchemaProvider>());
     }
 
     public void Configure(IApplicationBuilder app)

@@ -1,31 +1,62 @@
+using ERP.Plugin.Finance.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
 using ERP.Plugin.Finance.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace ERP.Plugin.Finance;
 
 /// <summary>
 /// Finance module plugin that provides financial management capabilities.
+/// DMR wave 2 (TDS v2.0 §5, milestone M8) adds EF Core persistence for the
+/// invoicing (DMR 7-x) and accounting (DMR 8-x) entities, exposed as JSON
+/// Schema via <see cref="FinanceSchemaProvider"/>.
 /// </summary>
-public class FinanceModule : IPluginModule, INavigationProvider
+public class FinanceModule : IPluginModule, INavigationProvider, IDataModule
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "Finance";
     public string DisplayName => "Finance Module";
-    
+
     // IPluginClass properties (required by RuntimePluggableClassFactory)
     public IdentifierString Name => "FinanceModule";
     public NamespaceString Module => "Finance";
     public string Description => "Finance Module - Provides financial management capabilities including invoices, payments, and reports";
-    public SemanticVersionNumber Version => "1.0.0";
+    public SemanticVersionNumber Version => "1.1.0";
+
+    // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
+    // schema per plugin; the host's PersistenceMigrationService migrates or
+    // EnsureCreates this schema at startup. Plugin migrations land with the
+    // persistence hardening pass; EnsureCreated is the interim.
+    public string Schema => "finance";
+    public Type DbContextType => typeof(FinanceDbContext);
+    public string? MigrationsAssembly => null;
 
     public void ConfigureServices(IServiceCollection services)
     {
         // Register finance-specific services
         services.AddScoped<IInvoiceService, InvoiceService>();
+
+        // Persistence (M8): registered with the service-provider overload so
+        // the connection string is resolved from the host's IConfiguration at
+        // first use (the host may have rewritten it from OpenBao secrets, M3).
+        services.AddDbContext<FinanceDbContext>((provider, options) =>
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? "Host=localhost;Port=5432;Database=erplight;Username=postgres;Password=postgres";
+            options.UseNpgsql(connectionString);
+        });
+
+        // Schema provider (ISchemaProvider, M7 pattern): per-module JSON
+        // Schema for the M9 plugin API surface and the M10 Postmaster schema
+        // gateway.
+        services.AddSingleton<FinanceSchemaProvider>();
+        services.AddSingleton<ISchemaProvider>(provider => provider.GetRequiredService<FinanceSchemaProvider>());
     }
 
     public void Configure(IApplicationBuilder app)

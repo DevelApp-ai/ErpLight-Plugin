@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet Package Configuration -->
+    <PackageId>DevelApp.ErpLight.Plugin.Projects</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>DevelApp.ai</Authors>
+    <Company>DevelApp.ai</Company>
+    <Description>Projects module plugin for ErpLight ERP system. Provides DMR-derived work efforts (projects, phases, activities) and time entries with schema-per-plugin persistence.</Description>
+    <PackageTags>ERP;Plugin;Projects;WorkEffort;TimeTracking</PackageTags>
+    <RepositoryUrl>https://github.com/DevelApp-ai/ErpLight-Plugin</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- SharedKernel contract comes from the published package (TDS v2.0 §6,
+         milestone M5). PostgreSQL provider per milestone M4. -->
+    <PackageReference Include="DevelApp.ErpLight.SharedKernel" Version="1.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DevelApp.RuntimePluggableClassFactory.Interface" Version="2.1.22" />
+    <PackageReference Include="DevelApp.Utility" Version="1.0.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
