@@ -7,10 +7,10 @@
 
     <!-- NuGet Package Configuration -->
     <PackageId>DevelApp.ErpLight.Plugin.Products</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>DevelApp.ai</Authors>
     <Company>DevelApp.ai</Company>
-    <Description>Products catalog plugin for ErpLight ERP system. Provides product catalog management, categories, brands, and specifications.</Description>
+    <Description>Products catalog plugin for ErpLight ERP system. Provides product catalog management, categories, brands, and specifications; DMR wave 1 persistence with the Good/Service hierarchy, features, components and base prices (TDS v2.0 §5, M7).</Description>
     <PackageTags>ERP;Plugin;Products;Catalog;Categories;Brands</PackageTags>
     <RepositoryUrl>https://github.com/DevelApp-ai/ErpLight-Plugin</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -23,8 +23,10 @@
   <ItemGroup>
     <!-- SharedKernel contract comes from the published package (TDS v2.0 §6,
          milestone M5), replacing the old Private=false/ExcludeAssets=runtime
-         project-reference hack. PostgreSQL provider per milestone M4. -->
-    <PackageReference Include="DevelApp.ErpLight.SharedKernel" Version="1.0.0" />
+         project-reference hack. PostgreSQL provider per milestone M4.
+         Version 1.1.0 adds the ISchemaProvider contract and the EF-model
+         JSON Schema generator (milestone M7, ErpLight #36). -->
+    <PackageReference Include="DevelApp.ErpLight.SharedKernel" Version="1.1.0" />
   </ItemGroup>
 
   <ItemGroup>
