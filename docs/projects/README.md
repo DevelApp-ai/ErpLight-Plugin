@@ -13,5 +13,11 @@ and activities) and time entries against them.
 - JSON Schema: `ProjectsSchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M8).
+- REST API: read-only minimal-API endpoints under `/api/projects`
+  (milestone M9, behind the `Plugin-Projects` policy):
+  `GET /api/projects/work-efforts`,
+  `GET /api/projects/work-efforts/{workEffortId}` and
+  `GET /api/projects/time-entries` (projects schema, via
+  `ProjectsApi`); served by the host in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Projects` (GitHub Packages + NuGet.org).
