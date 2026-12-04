@@ -1,6 +1,7 @@
 using ERP.Plugin.Finance.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
@@ -16,7 +17,7 @@ namespace ERP.Plugin.Finance;
 /// invoicing (DMR 7-x) and accounting (DMR 8-x) entities, exposed as JSON
 /// Schema via <see cref="FinanceSchemaProvider"/>.
 /// </summary>
-public class FinanceModule : IPluginModule, INavigationProvider, IDataModule
+public class FinanceModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "Finance";
@@ -26,7 +27,7 @@ public class FinanceModule : IPluginModule, INavigationProvider, IDataModule
     public IdentifierString Name => "FinanceModule";
     public NamespaceString Module => "Finance";
     public string Description => "Finance Module - Provides financial management capabilities including invoices, payments, and reports";
-    public SemanticVersionNumber Version => "1.1.0";
+    public SemanticVersionNumber Version => "1.2.0";
 
     // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
     // schema per plugin; the host's PersistenceMigrationService migrates or
@@ -64,6 +65,12 @@ public class FinanceModule : IPluginModule, INavigationProvider, IDataModule
         // Configure finance-specific middleware or routes here
         // For now, this is a basic implementation
     }
+
+    // IEndpointContributor (TDS v2.0 §4.1/R3, milestone M9): read-only
+    // minimal-API endpoints over the plugin's services and persistence
+    // schema, mapped by the host into the /api/{module} group which already
+    // requires the per-plugin authorization policy.
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => FinanceApi.Map(endpoints);
 
     public async Task InitializeAsync(IServiceProvider serviceProvider)
     {
