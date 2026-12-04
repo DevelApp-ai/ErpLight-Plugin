@@ -45,7 +45,7 @@ public class PartyDataModuleTests
         using var context = NewContext();
 
         // Act + Assert
-        Assert.NotNull(context.Model.FindEntityType(typeof(Party)));
+        Assert.NotNull(context.Model.FindEntityType(typeof(Entities.Party)));
         Assert.NotNull(context.Model.FindEntityType(typeof(Person)));
         Assert.NotNull(context.Model.FindEntityType(typeof(Organization)));
         Assert.NotNull(context.Model.FindEntityType(typeof(PartyRole)));
@@ -60,7 +60,7 @@ public class PartyDataModuleTests
     {
         // Arrange
         using var context = NewContext();
-        var party = context.Model.FindEntityType(typeof(Party))!;
+        var party = context.Model.FindEntityType(typeof(Entities.Party))!;
         var person = context.Model.FindEntityType(typeof(Person))!;
         var organization = context.Model.FindEntityType(typeof(Organization))!;
 

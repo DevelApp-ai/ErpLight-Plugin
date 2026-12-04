@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Plugin.Party.Data;
 
+// NOTE: the base entity is referenced as Entities.Party below - the simple
+// name "Party" would resolve to the enclosing ERP.Plugin.Party namespace.
+
 /// <summary>
 /// Persistence context of the Party plugin (TDS v2.0 §4.3, milestone M7):
 /// one PostgreSQL schema (<c>party</c>) owned by the plugin, table-per-hierarchy
@@ -28,7 +31,7 @@ public class PartyDbContext : DbContext
     {
         modelBuilder.HasDefaultSchema("party");
 
-        modelBuilder.Entity<Party>(entity =>
+        modelBuilder.Entity<Entities.Party>(entity =>
         {
             entity.ToTable("Party");
             entity.Property(party => party.PartyNumber).HasMaxLength(32);
@@ -50,7 +53,7 @@ public class PartyDbContext : DbContext
 
         modelBuilder.Entity<PartyRole>(entity =>
         {
-            entity.HasOne<Party>()
+            entity.HasOne<Entities.Party>()
                 .WithMany()
                 .HasForeignKey(role => role.PartyId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -60,7 +63,7 @@ public class PartyDbContext : DbContext
         {
             entity.Property(customer => customer.CustomerNumber).HasMaxLength(32);
             entity.HasIndex(customer => customer.CustomerNumber).IsUnique();
-            entity.HasOne<Party>()
+            entity.HasOne<Entities.Party>()
                 .WithMany()
                 .HasForeignKey(customer => customer.PartyId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -73,7 +76,7 @@ public class PartyDbContext : DbContext
             entity.Property(address => address.PostalCode).HasMaxLength(16);
             entity.Property(address => address.City).HasMaxLength(100);
             entity.Property(address => address.CountryCode).HasMaxLength(2);
-            entity.HasOne<Party>()
+            entity.HasOne<Entities.Party>()
                 .WithMany()
                 .HasForeignKey(address => address.PartyId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -82,7 +85,7 @@ public class PartyDbContext : DbContext
         modelBuilder.Entity<ContactMechanism>(entity =>
         {
             entity.Property(mechanism => mechanism.Value).HasMaxLength(320);
-            entity.HasOne<Party>()
+            entity.HasOne<Entities.Party>()
                 .WithMany()
                 .HasForeignKey(mechanism => mechanism.PartyId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -92,7 +95,7 @@ public class PartyDbContext : DbContext
         {
             entity.Property(communication => communication.Subject).HasMaxLength(200);
             entity.Property(communication => communication.Body).HasMaxLength(4000);
-            entity.HasOne<Party>()
+            entity.HasOne<Entities.Party>()
                 .WithMany()
                 .HasForeignKey(communication => communication.PartyId)
                 .OnDelete(DeleteBehavior.Restrict);
