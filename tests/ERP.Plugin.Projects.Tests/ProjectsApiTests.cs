@@ -1,7 +1,9 @@
+using ERP.Plugin.Projects.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -84,7 +86,9 @@ public class ProjectsApiTests
 
         public ICollection<EndpointDataSource> DataSources => _dataSources;
 
-        public IServiceProvider ServiceProvider { get; } = new ServiceCollection().BuildServiceProvider();
+        public IServiceProvider ServiceProvider { get; } = new ServiceCollection()
+            .AddDbContext<ProjectsDbContext>()
+            .BuildServiceProvider();
 
         public IApplicationBuilder CreateApplicationBuilder() => new ApplicationBuilder(ServiceProvider);
     }
