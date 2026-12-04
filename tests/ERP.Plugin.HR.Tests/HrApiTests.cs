@@ -63,10 +63,10 @@ public class HrApiTests
             .ToList();
         Assert.NotEmpty(endpoints);
         Assert.All(endpoints, endpoint =>
-            Assert.Equal("GET", endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.Methods.Single()));
+            Assert.Equal("GET", endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Single()));
     }
 
-    private static List<string> Patterns(RecordingEndpointRouteBuilder builder)
+    private static List<string?> Patterns(RecordingEndpointRouteBuilder builder)
         => builder.DataSources
             .SelectMany(dataSource => dataSource.Endpoints)
             .OfType<RouteEndpoint>()
