@@ -1,6 +1,7 @@
 using ERP.Plugin.Inventory.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
@@ -16,7 +17,7 @@ namespace ERP.Plugin.Inventory;
 /// shipment (DMR 5-x) entities, exposed as JSON Schema via
 /// <see cref="InventorySchemaProvider"/>.
 /// </summary>
-public class InventoryModule : IPluginModule, INavigationProvider, IDataModule
+public class InventoryModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "Inventory";
@@ -26,7 +27,7 @@ public class InventoryModule : IPluginModule, INavigationProvider, IDataModule
     public IdentifierString Name => "InventoryModule";
     public NamespaceString Module => "Inventory";
     public string Description => "Inventory Module - Provides inventory management capabilities including products, stock levels, and alerts";
-    public SemanticVersionNumber Version => "1.1.0";
+    public SemanticVersionNumber Version => "1.2.0";
 
     // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
     // schema per plugin; the host's PersistenceMigrationService migrates or
@@ -64,6 +65,12 @@ public class InventoryModule : IPluginModule, INavigationProvider, IDataModule
         // Configure inventory-specific middleware or routes here
         // For now, this is a basic implementation
     }
+
+    // IEndpointContributor (TDS v2.0 §4.1/R3, milestone M9): read-only
+    // minimal-API endpoints over the plugin's services and persistence
+    // schema, mapped by the host into the /api/{module} group which already
+    // requires the per-plugin authorization policy.
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => InventoryApi.Map(endpoints);
 
     public async Task InitializeAsync(IServiceProvider serviceProvider)
     {

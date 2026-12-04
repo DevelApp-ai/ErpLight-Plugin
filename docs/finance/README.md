@@ -15,5 +15,10 @@ financial reporting.
 - JSON Schema: `FinanceSchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M8).
+- REST API: read-only minimal-API endpoints under `/api/finance`
+  (milestone M9, behind the `Plugin-Finance` policy):
+  `GET /api/finance/invoices` and `GET /api/finance/invoices/{invoiceId}`
+  (`IInvoiceService`, via `FinanceApi`); served by the host in the
+  merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Finance` (GitHub Packages + NuGet.org).

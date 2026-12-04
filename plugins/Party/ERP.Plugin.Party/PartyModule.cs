@@ -2,6 +2,7 @@ using DevelApp.Utility.Model;
 using ERP.Plugin.Party.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +19,7 @@ namespace ERP.Plugin.Party;
 /// <see cref="ConfigureServices"/>), kept off the module class because the
 /// RPCF <c>IPluginClass.Module</c> property already uses the Module name.
 /// </summary>
-public class PartyModule : IPluginModule, INavigationProvider, IDataModule
+public class PartyModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
 {
     // IPluginModule properties
     public string ModuleId => "Party";
@@ -28,7 +29,7 @@ public class PartyModule : IPluginModule, INavigationProvider, IDataModule
     public IdentifierString Name => "PartyModule";
     public NamespaceString Module => "Party";
     public string Description => "Party Module - CRM core with parties, persons, organizations, party roles, customers, postal addresses, contact mechanisms and communication events";
-    public SemanticVersionNumber Version => "1.0.0";
+    public SemanticVersionNumber Version => "1.2.0";
 
     // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
     // schema per plugin; the host's PersistenceMigrationService migrates or
@@ -60,6 +61,12 @@ public class PartyModule : IPluginModule, INavigationProvider, IDataModule
     public void Configure(IApplicationBuilder app)
     {
     }
+
+    // IEndpointContributor (TDS v2.0 §4.1/R3, milestone M9): read-only
+    // minimal-API endpoints over the plugin's services and persistence
+    // schema, mapped by the host into the /api/{module} group which already
+    // requires the per-plugin authorization policy.
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => PartyApi.Map(endpoints);
 
     public async Task InitializeAsync(IServiceProvider serviceProvider)
     {

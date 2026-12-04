@@ -13,5 +13,11 @@ brands and specifications.
 - JSON Schema: `ProductsSchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M7).
+- REST API: read-only minimal-API endpoints under `/api/products`
+  (milestone M9, behind the `Plugin-Products` policy):
+  `GET /api/products/{productId}` and `GET /api/products/by-category/{category}`
+  (`IProductCatalogService`), plus `GET /api/products/categories` and
+  `GET /api/products/brands` (products schema, via `ProductsApi`); served
+  by the host in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.Products` (GitHub Packages + NuGet.org).

@@ -13,5 +13,10 @@ pay checks and party skills.
 - JSON Schema: `HrSchemaProvider` (`ISchemaProvider`) serves a draft
   2020-12 document generated from the plugin's EF Core model, so data-entry
   forms validate against the database (milestone M8).
+- REST API: read-only minimal-API endpoints under `/api/hr`
+  (milestone M9, behind the `Plugin-HR` policy):
+  `GET /api/hr/employees`, `GET /api/hr/employees/{employeeId}` and
+  `GET /api/hr/positions` (hr schema, via `HrApi`); served by the host
+  in the merged OpenAPI document.
 
 Package: `DevelApp.ErpLight.Plugin.HR` (GitHub Packages + NuGet.org).
