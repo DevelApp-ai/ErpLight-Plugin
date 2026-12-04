@@ -7,11 +7,11 @@
 
     <!-- NuGet Package Configuration -->
     <PackageId>DevelApp.ErpLight.Plugin.Finance</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>DevelApp.ai</Authors>
     <Company>DevelApp.ai</Company>
-    <Description>Finance module plugin for ErpLight ERP system. Provides invoice management, payment processing, and financial reporting capabilities.</Description>
-    <PackageTags>ERP;Plugin;Finance;Invoice;Payments;Accounting</PackageTags>
+    <Description>Finance module plugin for ErpLight ERP system. Provides invoicing (DMR-derived), payments, billing accounts and general-ledger accounting persistence.</Description>
+    <PackageTags>ERP;Plugin;Finance;Invoice;Payments;Accounting;GeneralLedger</PackageTags>
     <RepositoryUrl>https://github.com/DevelApp-ai/ErpLight-Plugin</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -24,7 +24,7 @@
     <!-- SharedKernel contract comes from the published package (TDS v2.0 §6,
          milestone M5), replacing the old Private=false/ExcludeAssets=runtime
          project-reference hack. PostgreSQL provider per milestone M4. -->
-    <PackageReference Include="DevelApp.ErpLight.SharedKernel" Version="1.0.0" />
+    <PackageReference Include="DevelApp.ErpLight.SharedKernel" Version="1.1.0" />
   </ItemGroup>
 
   <ItemGroup>
