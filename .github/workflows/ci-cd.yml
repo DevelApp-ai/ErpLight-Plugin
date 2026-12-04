@@ -54,52 +54,6 @@ jobs:
     - name: Run tests
       run: dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity normal
 
-  # TEMPORARY diagnostic job (must be reverted before merge): runs the
-  # tests on one runner and posts the failing test output to the PR.
-  diagnose-tests:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    permissions:
-      pull-requests: write
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v5
-
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
-
-    - name: Restore dependencies
-      run: dotnet restore ErpLight-Plugin.sln
-
-    - name: Run tests (diagnostic)
-      shell: bash
-      run: |
-        dotnet test ErpLight-Plugin.sln --configuration Release --verbosity normal 2>&1 | tee test-output.log
-        code=${PIPESTATUS[0]}
-        echo "TEST_EXIT_CODE=$code" >> "$GITHUB_ENV"
-        exit $code
-
-    - name: Post failure lines to PR
-      if: always()
-      uses: actions/github-script@v8
-      with:
-        script: |
-          const fs = require("fs");
-          const exitCode = process.env.TEST_EXIT_CODE;
-          let output = "";
-          try { output = fs.readFileSync("test-output.log", "utf8"); } catch (e) { output = "test-output.log not found"; }
-          const keep = /(^[[:space:]]*Failed[[:space:]]|^[[:space:]]+at ERP[.]|Error Message|Stack Trace|Test Run (Successful|Failed)|Total tests:|Failed!|^[[:space:]]+Assert|Expected:|Actual:|Exception)/;
-          const lines = output.split("\n").filter(l => keep.test(l));
-          const body = "Diagnostic test run (PR " + context.issue.number + ") exit=" + exitCode + "\n\n```\n" + lines.join("\n").slice(0, 24000) + "\n```";
-          await github.rest.issues.createComment({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            issue_number: context.issue.number,
-            body
-          });
   package:
     needs: build-and-test
     runs-on: ubuntu-latest
