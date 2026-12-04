@@ -1,6 +1,7 @@
 using ERP.Plugin.Orders.Data;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
@@ -16,7 +17,7 @@ namespace ERP.Plugin.Orders;
 /// order hierarchy (SalesOrder/PurchaseOrder), order items, quotes and
 /// agreements, exposed as JSON Schema via <see cref="OrdersSchemaProvider"/>.
 /// </summary>
-public class OrdersModule : IPluginModule, INavigationProvider, IDataModule
+public class OrdersModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "Orders";
@@ -26,7 +27,7 @@ public class OrdersModule : IPluginModule, INavigationProvider, IDataModule
     public IdentifierString Name => "OrdersModule";
     public NamespaceString Module => "Orders";
     public string Description => "Orders Module - Provides order management capabilities including sales orders, purchase orders, order fulfillment, and order history";
-    public SemanticVersionNumber Version => "1.1.0";
+    public SemanticVersionNumber Version => "1.2.0";
 
     // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
     // schema per plugin; the host's PersistenceMigrationService migrates or
@@ -63,6 +64,12 @@ public class OrdersModule : IPluginModule, INavigationProvider, IDataModule
         // Configure order-specific middleware or routes here
         // For now, this is a basic implementation
     }
+
+    // IEndpointContributor (TDS v2.0 §4.1/R3, milestone M9): read-only
+    // minimal-API endpoints over the plugin's services and persistence
+    // schema, mapped by the host into the /api/{module} group which already
+    // requires the per-plugin authorization policy.
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => OrdersApi.Map(endpoints);
 
     public async Task InitializeAsync(IServiceProvider serviceProvider)
     {
