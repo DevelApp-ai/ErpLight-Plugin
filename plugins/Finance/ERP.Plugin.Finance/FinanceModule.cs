@@ -1,5 +1,7 @@
 using ERP.Plugin.Finance.Data;
+using ERP.Plugin.Finance.Jobs;
 using ERP.SharedKernel.Contracts;
+using ERP.SharedKernel.Jobs;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +29,7 @@ public class FinanceModule : IPluginModule, INavigationProvider, IDataModule, IE
     public IdentifierString Name => "FinanceModule";
     public NamespaceString Module => "Finance";
     public string Description => "Finance Module - Provides financial management capabilities including invoices, payments, and reports";
-    public SemanticVersionNumber Version => "1.2.0";
+    public SemanticVersionNumber Version => "1.3.0";
 
     // IDataModule (TDS v2.0 §4.3, milestone M4 contract): one PostgreSQL
     // schema per plugin; the host's PersistenceMigrationService migrates or
@@ -41,6 +43,13 @@ public class FinanceModule : IPluginModule, INavigationProvider, IDataModule, IE
     {
         // Register finance-specific services
         services.AddScoped<IInvoiceService, InvoiceService>();
+
+        // Timed-job executors (TDS v2.0 §4.7, milestone M12; org decision
+        // #89): the host's Quartz scheduler emits pending job rows and the
+        // SharedKernel JobDispatcher executes them through these
+        // PJR-contract executors.
+        services.AddScoped<IJobExecutor, DunningJobExecutor>();
+        services.AddScoped<IJobExecutor, ReportGenerationJobExecutor>();
 
         // Persistence (M8): registered with the service-provider overload so
         // the connection string is resolved from the host's IConfiguration at
