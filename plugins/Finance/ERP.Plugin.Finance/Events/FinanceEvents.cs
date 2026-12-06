@@ -44,3 +44,71 @@ public class PaymentReceivedEvent : DomainEvent
         PaymentMethod = paymentMethod;
     }
 }
+
+/// <summary>
+/// Integration event published by the payment-dunning job executor
+/// (TDS v2.0 §4.7, milestone M12) for every overdue unpaid invoice. It
+/// flows through the PostgreSQL outbox to in-process handlers and the
+/// Postmaster transport, so external systems receive dunning notices.
+/// </summary>
+public class PaymentDunningEvent : IntegrationEvent
+{
+    /// <summary>
+    /// Gets the overdue invoice's id.
+    /// </summary>
+    public Guid InvoiceId { get; init; }
+
+    /// <summary>
+    /// Gets the overdue invoice's number.
+    /// </summary>
+    public string InvoiceNumber { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the customer the invoice belongs to.
+    /// </summary>
+    public string CustomerId { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the outstanding amount.
+    /// </summary>
+    public decimal Amount { get; init; }
+
+    /// <summary>
+    /// Gets the invoice's due date (UTC).
+    /// </summary>
+    public DateTime DueDate { get; init; }
+
+    /// <summary>
+    /// Gets how many days the invoice is overdue.
+    /// </summary>
+    public int DaysOverdue { get; init; }
+}
+
+/// <summary>
+/// Integration event published by the report-generation job executor
+/// (TDS v2.0 §4.7, milestone M12) carrying the finance outstanding
+/// report summary; delivered through the outbox and the Postmaster
+/// transport to external reporting/BI systems.
+/// </summary>
+public class ReportGeneratedEvent : IntegrationEvent
+{
+    /// <summary>
+    /// Gets the report type discriminator (e.g. "finance-outstanding").
+    /// </summary>
+    public string ReportType { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets when the report was generated (UTC).
+    /// </summary>
+    public DateTime GeneratedAtUtc { get; init; }
+
+    /// <summary>
+    /// Gets the number of invoices included in the report.
+    /// </summary>
+    public int InvoiceCount { get; init; }
+
+    /// <summary>
+    /// Gets the total outstanding amount across the included invoices.
+    /// </summary>
+    public decimal TotalOutstanding { get; init; }
+}

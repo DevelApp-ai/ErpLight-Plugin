@@ -69,3 +69,38 @@ public class LowStockAlertEvent : DomainEvent
         ThresholdLevel = thresholdLevel;
     }
 }
+
+/// <summary>
+/// Integration event published by the reorder-point job executor
+/// (TDS v2.0 §4.7, milestone M12) for every product at or below its
+/// low-stock threshold. It flows through the PostgreSQL outbox to
+/// in-process handlers and the Postmaster transport, so purchasing and
+/// external systems can trigger replenishment.
+/// </summary>
+public class ReorderPointReachedEvent : IntegrationEvent
+{
+    /// <summary>
+    /// Gets the product at or below its reorder point.
+    /// </summary>
+    public Guid ProductId { get; init; }
+
+    /// <summary>
+    /// Gets the product's name.
+    /// </summary>
+    public string ProductName { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the product's code.
+    /// </summary>
+    public string ProductCode { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the current stock quantity.
+    /// </summary>
+    public int Quantity { get; init; }
+
+    /// <summary>
+    /// Gets the low-stock threshold acting as the reorder point.
+    /// </summary>
+    public int LowStockThreshold { get; init; }
+}
