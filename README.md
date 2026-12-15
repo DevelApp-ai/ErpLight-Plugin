@@ -18,8 +18,10 @@ tests/ERP.Plugin.<Name>.Tests/        xUnit tests (plain Assert, org rule)
 docs/<name>/                          per-plugin docs, feeds docs.erplight.org
 ```
 
-Seven modules ship today: Party, Products, Orders, Inventory, Finance, HR and
-Projects.
+Nine modules ship today: Party, Products, Orders, Inventory, Finance, HR,
+Projects, ProfessionalServices and Manufacturing. The industry module
+template is frozen at [docs/Module-Template-v1.md](docs/Module-Template-v1.md)
+(M19, TDS v3.0 section 7.1): new industry modules follow it end to end.
 
 Plugins reference the published `DevelApp.ErpLight.SharedKernel` NuGet package
 (the contract), not a project reference. Each plugin is packed, signed (Certum,
