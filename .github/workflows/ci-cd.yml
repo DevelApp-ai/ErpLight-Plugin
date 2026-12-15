@@ -250,24 +250,27 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - name: Restore with captured log
+      - name: Restore, build and test with captured logs
         id: restore
         shell: bash
         run: |
           set +e
           dotnet restore ErpLight-Plugin.sln > restore-diag.log 2>&1
-          code=$?
-          echo "exit=$code" >> "$GITHUB_OUTPUT"
-          tail -n 120 restore-diag.log
+          echo "restore-exit=$?" >> "$GITHUB_OUTPUT"
+          dotnet build ErpLight-Plugin.sln --no-restore --configuration Release > build-diag.log 2>&1
+          echo "build-exit=$?" >> "$GITHUB_OUTPUT"
+          dotnet test ErpLight-Plugin.sln --no-build --configuration Release > test-diag.log 2>&1
+          echo "test-exit=$?" >> "$GITHUB_OUTPUT"
+          cat restore-diag.log build-diag.log test-diag.log > all-diag.log
           exit 0
       - name: Comment restore diagnostics on the PR
         uses: actions/github-script@v8
         with:
           script: |
             const fs = require('fs');
-            const log = fs.readFileSync('restore-diag.log', 'utf8');
+            const log = fs.readFileSync('all-diag.log', 'utf8');
             const nl = String.fromCharCode(10);
-            const body = '**TEMP restore diagnostics** (exit ' + '${{ steps.restore.outputs.exit }}' + ')' + ':' + nl + nl + '```' + nl + log.slice(-6000) + nl + '```';
+            const body = '**TEMP diagnostics** (restore ' + '${{ steps.restore.outputs.restore-exit }}' + ', build ' + '${{ steps.restore.outputs.build-exit }}' + ', test ' + '${{ steps.restore.outputs.test-exit }}' + ')' + ':' + nl + nl + '```' + nl + log.slice(-6000) + nl + '```';
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
