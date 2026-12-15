@@ -266,7 +266,8 @@ jobs:
           script: |
             const fs = require('fs');
             const log = fs.readFileSync('restore-diag.log', 'utf8');
-            const body = '**TEMP restore diagnostics** (exit ' + '${{ steps.restore.outputs.exit }}'):' + String.fromCharCode(10) + String.fromCharCode(10) + '```' + String.fromCharCode(10) + log.slice(-6000) + String.fromCharCode(10) + '```';
+            const nl = String.fromCharCode(10);
+            const body = '**TEMP restore diagnostics** (exit ' + '${{ steps.restore.outputs.exit }}' + ')' + ':' + nl + nl + '```' + nl + log.slice(-6000) + nl + '```';
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
