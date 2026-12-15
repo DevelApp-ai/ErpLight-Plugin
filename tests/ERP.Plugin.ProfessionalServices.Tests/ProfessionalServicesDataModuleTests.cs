@@ -78,10 +78,12 @@ public class ProfessionalServicesDataModuleTests
 
         // Assert: the business numbers are unique, and the only
         // schema-internal FK is the invoice line to its invoice.
-        var expenseNumber = expense.FindProperty(nameof(Expense.ExpenseNumber))!;
-        Assert.True(expense.GetIndex(expenseNumber).IsUnique);
-        var invoiceNumber = invoice.FindProperty(nameof(EngagementInvoice.InvoiceNumber))!;
-        Assert.True(invoice.GetIndex(invoiceNumber).IsUnique);
+        var expenseNumberIndex = expense.GetIndexes()
+            .Single(index => index.Properties.Single().Name == nameof(Expense.ExpenseNumber));
+        Assert.True(expenseNumberIndex.IsUnique);
+        var invoiceNumberIndex = invoice.GetIndexes()
+            .Single(index => index.Properties.Single().Name == nameof(EngagementInvoice.InvoiceNumber));
+        Assert.True(invoiceNumberIndex.IsUnique);
 
         var line = context.Model.FindEntityType(typeof(InvoiceLine))!;
         var foreignKeys = line.GetForeignKeys().ToList();
