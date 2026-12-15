@@ -49,11 +49,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects", "plug
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Projects.Tests", "tests\ERP.Plugin.Projects.Tests\ERP.Plugin.Projects.Tests.csproj", "{5D7C2E08-9B41-4A83-8E60-2F94B5C7D613}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ProfessionalServices", "ProfessionalServices", "{8A3F5D71-2C64-4B9E-A1D4-6E7F8A2B9C31}")
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ProfessionalServices", "ProfessionalServices", "{8A3F5D71-2C64-4B9E-A1D4-6E7F8A2B9C31}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.ProfessionalServices", "plugins\ProfessionalServices\ERP.Plugin.ProfessionalServices\ERP.Plugin.ProfessionalServices.csproj", "{4B7E9A62-8D1F-4C53-9A6B-3D5E7F8A1C42}")
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.ProfessionalServices", "plugins\ProfessionalServices\ERP.Plugin.ProfessionalServices\ERP.Plugin.ProfessionalServices.csproj", "{4B7E9A62-8D1F-4C53-9A6B-3D5E7F8A1C42}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.ProfessionalServices.Tests", "tests\ERP.Plugin.ProfessionalServices.Tests\ERP.Plugin.ProfessionalServices.Tests.csproj", "{6C9F1B83-9E2A-4D64-8B7C-4E6F8A9B2D53}")
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.ProfessionalServices.Tests", "tests\ERP.Plugin.ProfessionalServices.Tests\ERP.Plugin.ProfessionalServices.Tests.csproj", "{6C9F1B83-9E2A-4D64-8B7C-4E6F8A9B2D53}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
