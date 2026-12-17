@@ -54,13 +54,6 @@ jobs:
     - name: Run tests
       run: dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity normal
 
-    - name: Diagnose failing tests (temporary, revert before merge)
-      if: failure()
-      run: |
-        dotnet test tests/ERP.Plugin.HealthCare.Tests/ERP.Plugin.HealthCare.Tests.csproj --no-build --configuration Release --verbosity detailed > /tmp/test-detail.log 2>&1 || true
-        grep -E 'Failed |Error Message|Exception' -B 2 -A 10 /tmp/test-detail.log > /tmp/test-fail.log || true
-        while IFS= read -r line; do echo "::error::$line"; done < /tmp/test-fail.log
-
   package:
     needs: build-and-test
     runs-on: ubuntu-latest
