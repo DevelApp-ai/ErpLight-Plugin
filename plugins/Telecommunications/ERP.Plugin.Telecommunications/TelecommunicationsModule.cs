@@ -20,8 +20,9 @@ namespace ERP.Plugin.Telecommunications;
 /// product specifications and offerings, the ordering surface carries
 /// product orders with their items over the catalog, and the customer
 /// is a logical reference to the Party schema. The TMF-shaped catalog
-/// and ordering interchange lands with part 2 of the milestone;
-/// persisting in the plugin's own PostgreSQL schema and exposed as
+/// and ordering interchange is served by the pure TmfInterchangeService
+/// domain singleton (part 2 of this milestone); persisting in the
+/// plugin's own PostgreSQL schema and exposed as
 /// JSON Schema via <see cref="TelecommunicationsSchemaProvider"/>.
 /// </summary>
 public class TelecommunicationsModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
@@ -61,6 +62,13 @@ public class TelecommunicationsModule : IPluginModule, INavigationProvider, IDat
         // gateway.
         services.AddSingleton<TelecommunicationsSchemaProvider>();
         services.AddSingleton<ISchemaProvider>(provider => provider.GetRequiredService<TelecommunicationsSchemaProvider>());
+
+        // TMF-shaped interchange (milestone M22 part 2): the pure
+        // domain mapping service for the catalog and ordering
+        // interchange over public shapes. Stateless singleton: the
+        // read-only API surface and the later write services share
+        // one interchange contract.
+        services.AddSingleton<TmfInterchangeService>();
     }
 
     public void Configure(IApplicationBuilder app)

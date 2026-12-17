@@ -9,9 +9,14 @@ milestone M22): the first of the two M22 modules.
 
 - Module id: `Telecommunications`, class
   `ERP.Plugin.Telecommunications.TelecommunicationsModule`.
-- Services: none yet (the module registers
-  `TelecommunicationsDbContext` and
-  `TelecommunicationsSchemaProvider` in `ConfigureServices`).
+- Services: `TmfInterchangeService` (pure domain singleton, no
+  persistence): maps catalog and ordering anchors to the TMF-shaped
+  public shapes both ways (productOffering, productOrder with its
+  items, the engaged party); the party number is deliberately never
+  duplicated on the resources, the Party schema stays the source of
+  truth and the party id is the join. Registered in
+  `ConfigureServices` alongside `TelecommunicationsDbContext` and
+  `TelecommunicationsSchemaProvider`.
 - Persistence: PostgreSQL schema `telecommunications` (org-standard
   DB, milestone M8 pattern); created at host startup for plugins
   implementing `IDataModule` (EnsureCreated until plugin migrations
