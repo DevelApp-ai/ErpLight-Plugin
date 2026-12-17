@@ -158,7 +158,9 @@ public class FhirInterchangeTests
         // Act + Assert: the blank number is refused.
         var error = Assert.Throws<ArgumentException>(
             () => _service.ToPatientAnchor(person, "  "));
-        Assert.Equal("The patient number is required.", error.Message);
+        // The exception message carries the parameter name suffix, so the
+        // rule is asserted with Contains.
+        Assert.Contains("The patient number is required.", error.Message);
     }
 
     [Fact]
@@ -170,7 +172,9 @@ public class FhirInterchangeTests
         // Act + Assert: the blank number is refused.
         var error = Assert.Throws<ArgumentException>(
             () => _service.ToPractitionerAnchor(person, ""));
-        Assert.Equal("The practitioner number is required.", error.Message);
+        // The exception message carries the parameter name suffix, so the
+        // rule is asserted with Contains.
+        Assert.Contains("The practitioner number is required.", error.Message);
     }
 
     [Fact]
