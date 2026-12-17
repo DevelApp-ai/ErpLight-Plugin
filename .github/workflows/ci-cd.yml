@@ -54,24 +54,6 @@ jobs:
     - name: Run tests
       run: dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity normal
 
-    - name: Report the failing tests (temporary M21 diagnostic)
-      if: failure()
-      shell: bash
-      run: |
-        set +e
-        dotnet test tests/ERP.Plugin.HealthCare.Tests/ERP.Plugin.HealthCare.Tests.csproj --no-build --configuration Release --filter "FullyQualifiedName~HealthCare" --verbosity detailed > hc.log 2>&1
-        grep -B 2 -A 10 "Error Message" hc.log | head -120 > report.txt; grep -E "Failed " hc.log | head -20 >> report.txt
-        if [ ! -s report.txt ]; then
-          echo "No HealthCare failures; scanning the full suite." > report.txt
-          dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity minimal > full.log 2>&1
-          grep -E "^\s+Failed " full.log | head -40 >> report.txt
-          grep -E "Error Message" -A 2 full.log | head -60 >> report.txt
-        fi
-        while IFS= read -r line; do
-          trimmed=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//' | cut -c1-240)
-          if [ -n "$trimmed" ]; then echo "::error::$trimmed"; fi
-        done < report.txt
-
   package:
     needs: build-and-test
     runs-on: ubuntu-latest

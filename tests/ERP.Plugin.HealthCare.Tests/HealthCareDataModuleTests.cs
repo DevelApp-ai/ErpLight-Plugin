@@ -83,11 +83,16 @@ public class HealthCareDataModuleTests
         // Assert: the business numbers are unique, and the only
         // schema-internal FKs are the observation to its patient and
         // the encounter to its patient and practitioner.
-        foreach (var entityType in new[] { patient, practitioner, organization, encounter })
+        foreach (var (entityType, numberProperty) in new[]
+                 {
+                     (patient, nameof(Patient.PatientNumber)),
+                     (practitioner, nameof(Practitioner.PractitionerNumber)),
+                     (organization, nameof(Organization.OrganizationNumber)),
+                     (encounter, nameof(Encounter.EncounterNumber))
+                 })
         {
             var numberIndex = entityType.GetIndexes()
-                .Single(index => index.Properties.Single().Name == entityType.GetProperties()
-                    .Single(property => property.Name.EndsWith("Number")).Name);
+                .Single(index => index.Properties.Single().Name == numberProperty);
             Assert.True(numberIndex.IsUnique);
         }
 
