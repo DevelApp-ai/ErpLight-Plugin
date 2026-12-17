@@ -85,11 +85,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Telecommunicatio
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.Telecommunications.Tests", "tests\ERP.Plugin.Telecommunications.Tests\ERP.Plugin.Telecommunications.Tests.csproj", "{B6F1D4A9-8C3E-4B7D-A5C2-1E8F6B3D9A45}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DigitalInfrastructure", "DigitalInfrastructure", "4D8B2E6F-9A1C-4F3D-B7E5-2C6D1F8A4B93"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DigitalInfrastructure", "DigitalInfrastructure", "{4D8B2E6F-9A1C-4F3D-B7E5-2C6D1F8A4B93}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.DigitalInfrastructure", "plugins\DigitalInfrastructure\ERP.Plugin.DigitalInfrastructure\ERP.Plugin.DigitalInfrastructure.csproj", "7C3E5A9D-1B4F-4E8C-A2D6-8E9B3F1C5A72"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.DigitalInfrastructure", "plugins\DigitalInfrastructure\ERP.Plugin.DigitalInfrastructure\ERP.Plugin.DigitalInfrastructure.csproj", "{7C3E5A9D-1B4F-4E8C-A2D6-8E9B3F1C5A72}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.DigitalInfrastructure.Tests", "tests\ERP.Plugin.DigitalInfrastructure.Tests\ERP.Plugin.DigitalInfrastructure.Tests.csproj", "A9F4C7B1-6D2E-4A8F-B3C7-1D5E8A2F9B46"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ERP.Plugin.DigitalInfrastructure.Tests", "tests\ERP.Plugin.DigitalInfrastructure.Tests\ERP.Plugin.DigitalInfrastructure.Tests.csproj", "{A9F4C7B1-6D2E-4A8F-B3C7-1D5E8A2F9B46}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
