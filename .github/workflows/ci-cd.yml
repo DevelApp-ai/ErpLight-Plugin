@@ -60,7 +60,7 @@ jobs:
       run: |
         set +e
         dotnet test tests/ERP.Plugin.HealthCare.Tests/ERP.Plugin.HealthCare.Tests.csproj --no-build --configuration Release --filter "FullyQualifiedName~HealthCare" --verbosity detailed > hc.log 2>&1
-        grep -E "Failed |Error Message|Expected:|Actual:|at ERP" hc.log | head -100 > report.txt
+        grep -B 2 -A 10 "Error Message" hc.log | head -120 > report.txt; grep -E "Failed " hc.log | head -20 >> report.txt
         if [ ! -s report.txt ]; then
           echo "No HealthCare failures; scanning the full suite." > report.txt
           dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity minimal > full.log 2>&1
