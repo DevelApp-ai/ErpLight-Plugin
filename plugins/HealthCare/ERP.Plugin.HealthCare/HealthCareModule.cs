@@ -60,6 +60,13 @@ public class HealthCareModule : IPluginModule, INavigationProvider, IDataModule,
         // gateway.
         services.AddSingleton<HealthCareSchemaProvider>();
         services.AddSingleton<ISchemaProvider>(provider => provider.GetRequiredService<HealthCareSchemaProvider>());
+
+        // FHIR interchange (TDS v3.0 sections 7.2 and 10.4, M21 part 2):
+        // the deliberate Party/Person to Patient/Practitioner mapping in
+        // both directions plus the FHIR-shaped resource projection. Pure
+        // domain with no persistence, so the read-only API surface and the
+        // later write services share one interchange contract.
+        services.AddSingleton<FhirInterchangeService>();
     }
 
     public void Configure(IApplicationBuilder app)
