@@ -42,7 +42,7 @@ public class HealthCareApiTests
 
         // Assert
         var patterns = Patterns(builder);
-        Assert.Equal(10, patterns.Count);
+        Assert.Equal(11, patterns.Count);
         Assert.Contains("/patients", patterns);
         Assert.Contains("/patients/{patientId}", patterns);
         Assert.Contains("/practitioners", patterns);
@@ -53,6 +53,7 @@ public class HealthCareApiTests
         Assert.Contains("/observations/{observationId}", patterns);
         Assert.Contains("/encounters", patterns);
         Assert.Contains("/encounters/{encounterId}", patterns);
+        Assert.Contains("/ai-capabilities", patterns);
     }
 
     [Fact]
