@@ -86,7 +86,7 @@ public class DigitalInfrastructureModule : IPluginModule, INavigationProvider, I
         await Task.CompletedTask;
     }
 
-    public async Task ShutdownAsync(IServiceProvider serviceProvider)
+    public async Task ShutdownAsync()
     {
         // Perform any cleanup here
         await Task.CompletedTask;
