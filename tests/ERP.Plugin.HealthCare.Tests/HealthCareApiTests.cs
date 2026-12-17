@@ -98,6 +98,7 @@ public class HealthCareApiTests
 
         public IServiceProvider ServiceProvider { get; } = new ServiceCollection()
             .AddDbContext<HealthCareDbContext>()
+            .AddSingleton(_ => new AiTierPolicyService(HealthCareDeploymentMode.ClinicalSafe))
             .BuildServiceProvider();
 
         public IApplicationBuilder CreateApplicationBuilder() => new ApplicationBuilder(ServiceProvider);
