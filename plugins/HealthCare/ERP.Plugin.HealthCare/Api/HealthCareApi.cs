@@ -16,7 +16,9 @@ namespace ERP.Plugin.HealthCare;
 /// mapped by the host into the /api/healthcare route group, which
 /// already requires the per-plugin authorization policy; patterns are
 /// relative to that group. Handlers project to plain DTOs, so raw EF
-/// entities never cross the API boundary.
+/// entities never cross the API boundary. The AI capability
+/// resolution endpoint (M21 part 3) is read-only too: it serves the
+/// manifest resolved against the deployment-mode flag.
 /// </summary>
 public static class HealthCareApi
 {
@@ -211,6 +213,25 @@ public static class HealthCareApi
                         encounter.PeriodEnd,
                         encounter.Status.ToString()));
             });
+
+        // AI capability resolution (TDS v3.0 sections 9.2 and 10.4, M21
+        // part 3): the read-only view of the strict tier manifest resolved
+        // against the deployment-mode flag; clinical-safe (the default)
+        // disables the autonomous tier and the response documents why.
+        endpoints.MapGet(
+            "/ai-capabilities",
+            (AiTierPolicyService policy) =>
+                Results.Ok(new AiCapabilityReportDto(
+                    policy.DeploymentModeName,
+                    policy.ResolveCapabilities()
+                        .Select(capability => new AiCapabilityDto(
+                            capability.CapabilityId,
+                            capability.Name,
+                            (int)capability.Tier,
+                            capability.Description,
+                            capability.Enabled,
+                            capability.DisabledReason))
+                        .ToList())));
     }
 
     /// <summary>Patient row served by GET /api/healthcare/patients.</summary>
@@ -261,4 +282,24 @@ public static class HealthCareApi
         DateTime PeriodStart,
         DateTime? PeriodEnd,
         string Status);
+
+    /// <summary>
+    /// The module's AI capability manifest resolved against the
+    /// deployment-mode flag, served by GET /api/healthcare/ai-capabilities
+    /// (TDS v3.0 sections 9.2 and 10.4, milestone M21): the strict tiers
+    /// with the boundary of each capability documented, so consumers see
+    /// why the autonomous tier is off in clinical-safe mode.
+    /// </summary>
+    public sealed record AiCapabilityReportDto(
+        string DeploymentMode,
+        IReadOnlyList<AiCapabilityDto> Capabilities);
+
+    /// <summary>One resolved AI capability row.</summary>
+    public sealed record AiCapabilityDto(
+        string CapabilityId,
+        string Name,
+        int Tier,
+        string Description,
+        bool Enabled,
+        string? DisabledReason);
 }

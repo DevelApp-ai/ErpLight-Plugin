@@ -67,6 +67,13 @@ public class HealthCareModule : IPluginModule, INavigationProvider, IDataModule,
         // domain with no persistence, so the read-only API surface and the
         // later write services share one interchange contract.
         services.AddSingleton<FhirInterchangeService>();
+
+        // Strict AI tiers (TDS v3.0 sections 9.2 and 10.4, M21 part 3):
+        // the deployment-mode flag (clinical-safe default, full) resolves
+        // the capability manifest; clinical-safe disables the autonomous
+        // tier where assistant outputs could feed clinical decision
+        // support. Read from the host configuration at first use.
+        services.AddSingleton<AiTierPolicyService>();
     }
 
     public void Configure(IApplicationBuilder app)
