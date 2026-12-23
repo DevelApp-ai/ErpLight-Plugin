@@ -22,8 +22,10 @@ namespace ERP.Plugin.ECommerce;
 /// carries GLN-identified trading parties anchored on the Party
 /// schema, and the ordering surface carries commerce orders with
 /// their lines over the catalog. The UN/CEFACT catalog/order
-/// interchange service lands with part 2 of the milestone;
-/// persisting in the plugin's own PostgreSQL schema and exposed as
+/// interchange service (part 2 of this milestone) maps those
+/// anchors to the public cross-industry profile shapes both ways,
+/// with every GTIN and GLN validated through the built-in code
+/// lists; persisting in the plugin's own PostgreSQL schema and exposed as
 /// JSON Schema via <see cref="ECommerceSchemaProvider"/>.
 /// </summary>
 public class ECommerceModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
@@ -69,6 +71,14 @@ public class ECommerceModule : IPluginModule, INavigationProvider, IDataModule, 
         // surface, the interchange service and the later write services
         // share one code-list contract.
         services.AddSingleton<Gs1CodeListService>();
+
+        // UN/CEFACT catalog/order interchange (milestone M23 part 2): the
+        // pure domain mapping service over the public cross-industry
+        // profile shapes, with every GTIN and GLN validated through the
+        // built-in code lists. Stateless singleton: the read-only API
+        // surface and the later write services share one interchange
+        // contract.
+        services.AddSingleton<UcefactInterchangeService>();
     }
 
     public void Configure(IApplicationBuilder app)
