@@ -54,6 +54,14 @@ jobs:
     - name: Run tests
       run: dotnet test ErpLight-Plugin.sln --no-build --configuration Release --verbosity normal
 
+    - name: Diagnose test failures
+      if: failure()
+      run: |
+        dotnet test ErpLight-Plugin.sln --configuration Release --verbosity detailed > diagnostics.log 2>&1 || true
+        grep -v "Passed " diagnostics.log | grep -E "Failed |Error Message|Exception:" | head -20 | while IFS= read -r line; do
+          echo "::error::$line"
+        done
+
   package:
     needs: build-and-test
     runs-on: ubuntu-latest
