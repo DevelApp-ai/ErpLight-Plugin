@@ -18,9 +18,14 @@ module ships the ways of working first.
   persistence): the built-in code lists, validating GTIN-8/12/13/14
   and GLN-13 keys with the public GS1 check-digit algorithm
   (malformed keys are `ArgumentException`, an invalid check digit is
-  an `InvalidOperationException` naming the violated rule). The
-  UN/CEFACT catalog/order interchange service lands with part 2 of
-  this milestone. Registered in `ConfigureServices` alongside
+  an `InvalidOperationException` naming the violated rule), and
+  `UcefactInterchangeService` (pure domain singleton over the code
+  lists, no persistence): the UN/CEFACT catalog/order interchange
+  (part 2 of this milestone), mapping catalog lines and commerce
+  orders with their lines to the public cross-industry profile
+  shapes both ways, every GTIN and GLN validated through the code
+  lists (mapping refusals are `InvalidOperationException` naming
+  the violated rule). Registered in `ConfigureServices` alongside
   `ECommerceDbContext` and `ECommerceSchemaProvider`.
 - Persistence: PostgreSQL schema `ecommerce` (org-standard DB,
   milestone M8 pattern); created at host startup for plugins
