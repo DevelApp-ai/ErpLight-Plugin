@@ -18,10 +18,10 @@ tests/ERP.Plugin.<Name>.Tests/        xUnit tests (plain Assert, org rule)
 docs/<name>/                          per-plugin docs, feeds docs.erplight.org
 ```
 
-Fifteen modules ship today: Party, Products, Orders, Inventory, Finance,
+Sixteen modules ship today: Party, Products, Orders, Inventory, Finance,
 HR, Projects, ProfessionalServices, Manufacturing, FinancialServices,
-Insurance, HealthCare, Telecommunications, DigitalInfrastructure and
-ECommerce. The industry module
+Insurance, HealthCare, Telecommunications, DigitalInfrastructure,
+ECommerce and Travel. The industry module
 template is frozen at [docs/Module-Template-v1.md](docs/Module-Template-v1.md)
 (M19, TDS v3.0 section 7.1): new industry modules follow it end to end.
 
