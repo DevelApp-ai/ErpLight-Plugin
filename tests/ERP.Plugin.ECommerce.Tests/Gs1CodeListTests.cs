@@ -93,7 +93,7 @@ public class Gs1CodeListTests
 
     [Theory]
     [InlineData("59012341234")]
-    [InlineData("59012341234571")]
+    [InlineData("590123412")]
     public void NormalizeGtin_WrongLength_ThrowsArgumentException(string gtin)
     {
         // Arrange
