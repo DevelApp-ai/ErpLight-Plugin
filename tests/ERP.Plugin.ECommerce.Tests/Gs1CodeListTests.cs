@@ -67,23 +67,28 @@ public class Gs1CodeListTests
         Assert.Equal("The GTIN check digit is invalid.", error.Message);
     }
 
-    [Theory]
-    [InlineData("5450100000015")]
-    [InlineData("545010000001")]
-    public void NormalizeGln_InvalidKey_Throws(string gln)
+    [Fact]
+    public void NormalizeGln_InvalidCheckDigit_ThrowsInvalidOperationException()
     {
         // Arrange
         var service = new Gs1CodeListService();
 
-        // Act: the first is a wrong check digit, the second a wrong
-        // length; both are refused.
-        var checkDigitError = Record.Exception(() => service.NormalizeGln("5450100000015"));
-        var lengthError = Record.Exception(() => service.NormalizeGln("545010000001"));
+        // Act + Assert: a wrong last digit is a well-formed key with an
+        // invalid check digit, refused naming the violated rule.
+        var error = Assert.Throws<InvalidOperationException>(() => service.NormalizeGln("5450100000015"));
+        Assert.Equal("The GLN check digit is invalid.", error.Message);
+    }
 
-        // Assert
-        Assert.IsType<InvalidOperationException>(checkDigitError);
-        var lengthArgument = Assert.IsType<ArgumentException>(lengthError);
-        Assert.Contains("The GLN length must be exactly 13 digits.", lengthArgument.Message);
+    [Fact]
+    public void NormalizeGln_WrongLength_ThrowsArgumentException()
+    {
+        // Arrange
+        var service = new Gs1CodeListService();
+
+        // Act + Assert: ArgumentException carries the parameter name
+        // suffix, so the message is asserted with Contains.
+        var error = Assert.Throws<ArgumentException>(() => service.NormalizeGln("545010000001"));
+        Assert.Contains("The GLN length must be exactly 13 digits.", error.Message);
     }
 
     [Theory]
