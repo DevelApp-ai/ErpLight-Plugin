@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using ERP.Plugin.ECommerce.Entities;
 using Xunit;
@@ -290,5 +291,35 @@ public class UcefactInterchangeTests
         Assert.Equal(
             "The commerce order state 'teleported' is unknown.",
             Assert.Throws<InvalidOperationException>(() => service.FromUcefactOrder(unknownState)).Message);
+    }
+
+    [Fact]
+    public void OrderInterchange_KeepsTheInvariantWireShapeUnderANonInvariantLocale()
+    {
+        // Found by the z13-a Windows lane (da-DK regional settings): the
+        // order date must serialize with the invariant culture, or the
+        // locale's time separator leaks into the resource (11.45.00 under
+        // Danish settings) and the invariant parse refuses the round trip
+        // on every machine outside en-US.
+        // Arrange
+        var service = Service();
+        var previous = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("da-DK");
+
+            // Act + Assert: under a locale whose time separator is not ":",
+            // the resource keeps the invariant wire shape and the order
+            // round trip still carries the ordered date whole.
+            var resource = OrderResource(service);
+            Assert.Equal("2026-12-23T11:45:00", (string?)resource["orderDate"]);
+            var roundTrip = service.FromUcefactOrder(resource);
+            Assert.Equal(new DateTime(2026, 12, 23, 11, 45, 0), roundTrip.Order.OrderedOn);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 }
