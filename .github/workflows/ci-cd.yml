@@ -693,3 +693,61 @@ jobs:
       # Keyless trusted-publishing key from the login step above.
       run: dotnet nuget push ./packages/*.nupkg --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
 
+
+  # TEMP (M24 diagnostics, REMOVE BEFORE MERGE): posts the failing steps and
+  # log tails of this run's failed jobs as a PR comment, because job log
+  # pages require sign-in. Runs hosted after all lanes conclude.
+  diagnostics:
+    name: diagnostics
+    needs: [build-and-test-z13a-linux, build-and-test-hosted, build-windows-z13a, build-windows-hosted, package-z13a-linux, package-hosted, sign-z13a, sign-hosted, publish-z13a-linux, publish-hosted]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+    - name: Post failed-job log tails as PR comment
+      uses: actions/github-script@v8
+      with:
+        script: |
+          const { data: jobs } = await github.request('GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs', {
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            run_id: context.runId,
+            per_page: 100
+          });
+          const failed = jobs.jobs.filter(j => j.conclusion === 'failure');
+          if (failed.length === 0) {
+            core.info('No failed jobs; nothing to post.');
+            return;
+          }
+          let body = '## CI diagnostics\n\n';
+          for (const job of failed) {
+            const failedSteps = job.steps.filter(s => s.conclusion === 'failure').map(s => s.name);
+            body += `**${job.name}** failed at: ${failedSteps.join(', ') || '(unknown step)'}\n\n`;
+            const logs = await github.request('GET /repos/{owner}/{repo}/actions/jobs/{id}/logs', {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              id: job.id
+            });
+            const text = Buffer.from(logs.data, 'utf8').toString();
+            const lines = text.split('\n');
+            const errorLines = [];
+            for (let i = 0; i < lines.length; i++) {
+              if (/error|failed|Failed|assert|Assert|exception|Exception/.test(lines[i])) {
+                const from = Math.max(0, i - 3);
+                const to = Math.min(lines.length, i + 8);
+                errorLines.push(lines.slice(from, to).join('\n'));
+                i = to;
+              }
+            }
+            const tail = errorLines.join('\n---\n').slice(-6000);
+            body += '<details><summary>log excerpts</summary>\n\n```\n' + tail + '\n```\n\n</details>\n\n';
+          }
+          await github.rest.issues.createComment({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+            body: body.slice(0, 60000)
+          });
