@@ -419,7 +419,11 @@ public sealed class UcefactInterchangeService
             ["id"] = order.Id.ToString(),
             ["orderNumber"] = order.OrderNumber,
             ["state"] = order.Status.ToString(),
-            ["orderDate"] = order.OrderedOn.ToString("yyyy-MM-ddTHH:mm:ss"),
+            // The wire shape is a contract: the date must serialize with the
+            // invariant culture or a machine locale leaks its time separator
+            // into the resource (11.45.00 under da-DK) and the invariant
+            // parse below refuses the round trip.
+            ["orderDate"] = order.OrderedOn.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture),
             ["buyer"] = new JsonObject
             {
                 ["id"] = buyer.Id.ToString(),
