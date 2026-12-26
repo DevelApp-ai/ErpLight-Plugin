@@ -8,8 +8,10 @@ namespace ERP.Plugin.KnowledgeActivation.Data;
 /// v3.0 sections 6.9 and 9.3, milestone M24): one PostgreSQL schema
 /// (<c>knowledgeactivation</c>) owned by the plugin, covering the
 /// versioned knowledge sources, their structure-aware chunks with
-/// pgvector-annotated embeddings, the clause-level chunk links (the
-/// relational mirror of the Apache AGE edges) and the ingest runs.
+/// embeddings (provider-native real[] storage, the pgvector upgrade
+/// recorded as the column comment for the Z-13 rig), the
+/// clause-level chunk links (the relational mirror of the Apache
+/// AGE edges) and the ingest runs.
 /// Cross-plugin references (the host's LegalContract and obligation
 /// registers, the Party schema) are logical Guids, never FKs across
 /// schemas; the schema-internal FKs are the chunk to its source, the
@@ -49,13 +51,16 @@ public class KnowledgeActivationDbContext : DbContext
         {
             entity.ToTable("KnowledgeChunk");
 
-            // pgvector annotation (the milestone M16 InMemory-safe
-            // pattern): the column carries the pgvector vector type of
-            // the multilingual-e5-large width; the InMemory provider
-            // ignores the column-type annotation, so model inspection and
-            // CI stay green, and the real extension and its HNSW index
-            // are exercised on the Z-13 rig.
-            entity.Property(chunk => chunk.Embedding).HasColumnType("vector(1024)");
+            // Embedding storage (the milestone M16 InMemory-safe annotation
+            // pattern): the chunk embedding stays on the provider-native
+            // real[] array, which works on any PostgreSQL, InMemory and CI
+            // included; the pgvector upgrade (ALTER COLUMN to vector(1024)
+            // with an HNSW vector_cosine_ops index) is recorded as the
+            // column comment and lands on the Z-13 rig, where Apache AGE
+            // mirrors the ChunkLink rows too. Retrieval (part 3) computes
+            // cosine similarity over the float[] in memory meanwhile.
+            entity.Property(chunk => chunk.Embedding)
+                .HasComment("pgvector upgrade (Z-13 rig backlog): ALTER COLUMN \"Embedding\" TYPE vector(1024), HNSW index (vector_cosine_ops); provider-native real[] meanwhile (M24).");
 
             entity.Property(chunk => chunk.CleanTitle).HasMaxLength(300);
             entity.Property(chunk => chunk.Keywords).HasMaxLength(1000);

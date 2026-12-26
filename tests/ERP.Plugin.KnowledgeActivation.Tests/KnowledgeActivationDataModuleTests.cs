@@ -125,7 +125,7 @@ public class KnowledgeActivationDataModuleTests
     }
 
     [Fact]
-    public void KnowledgeChunk_Embedding_CarriesThePgvectorAnnotation()
+    public void KnowledgeChunk_Embedding_IsProviderNativeWithPgvectorUpgradeComment()
     {
         // Arrange
         using var context = NewContext();
@@ -134,10 +134,13 @@ public class KnowledgeActivationDataModuleTests
         var embedding = context.Model.FindEntityType(typeof(KnowledgeChunk))!
             .FindProperty(nameof(KnowledgeChunk.Embedding))!;
 
-        // Assert: the pgvector column-type annotation (the milestone M16
-        // InMemory-safe pattern; the real extension is exercised on the
-        // Z-13 rig).
-        Assert.Equal("vector(1024)", embedding.GetColumnType());
+        // Assert: the embedding stays on the provider-native real[] storage
+        // (works on any PostgreSQL, InMemory and CI included), and the
+        // pgvector upgrade is recorded as the column comment for the Z-13
+        // rig (the milestone M16 InMemory-safe annotation pattern).
+        Assert.Equal(typeof(float[]), embedding.ClrType);
+        Assert.DoesNotContain("vector", embedding.GetColumnType(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("vector(1024)", embedding.GetComment());
     }
 
     [Fact]

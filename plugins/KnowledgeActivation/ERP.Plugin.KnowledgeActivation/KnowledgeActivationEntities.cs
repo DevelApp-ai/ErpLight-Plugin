@@ -70,11 +70,10 @@ public enum KnowledgeSourceStatus
 /// v3.0 section 9.3, milestone M24): produced by the
 /// MarkdownStructureChunker-derived domain chunker, carrying its
 /// position in the document outline, its citation label and its
-/// embedding vector. The embedding column is annotated with the
-/// pgvector vector type; the InMemory provider ignores the
-/// annotation (the milestone M16 pattern), so model inspection and
-/// CI stay green, and the real pgvector extension and its index are
-/// exercised on the Z-13 rig.
+/// embedding vector. The embedding stays on the provider-native
+/// real[] storage (InMemory-safe; the pgvector vector(1024) upgrade
+/// with its HNSW index is recorded as the column comment and lands
+/// on the Z-13 rig, the milestone M16 annotation pattern).
 /// </summary>
 public class KnowledgeChunk : Entity
 {
@@ -103,9 +102,10 @@ public class KnowledgeChunk : Entity
     public string Content { get; set; } = string.Empty;
 
     /// <summary>
-    /// The embedding vector of the chunk content, annotated vector(1024) for
-    /// pgvector (the multilingual-e5-large width); the InMemory provider
-    /// ignores the column-type annotation.
+    /// The embedding vector of the chunk content, stored as the
+    /// provider-native real[] array (works on any PostgreSQL, InMemory
+    /// and CI included); the pgvector vector(1024) upgrade with its HNSW
+    /// index is recorded as the column comment and lands on the Z-13 rig.
     /// </summary>
     public float[] Embedding { get; set; } = Array.Empty<float>();
 }
