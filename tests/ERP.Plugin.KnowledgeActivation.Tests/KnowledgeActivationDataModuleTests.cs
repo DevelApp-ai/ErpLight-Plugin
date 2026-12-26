@@ -246,11 +246,11 @@ public class KnowledgeActivationDataModuleTests
         var module = new KnowledgeActivationModule();
 
         // Act + Assert: the module template (TDS v3.0 section 7.1) needs
-        // the M8 data module capability; the endpoint contributor joins in
-        // part 3 with the read-only knowledge search surface.
+        // the M8 data module and the M9 endpoint contributor capabilities.
         Assert.IsAssignableFrom<IPluginModule>(module);
         Assert.IsAssignableFrom<INavigationProvider>(module);
         Assert.IsAssignableFrom<IDataModule>(module);
+        Assert.IsAssignableFrom<IEndpointContributor>(module);
     }
 
     private static KnowledgeActivationDbContext NewContext()
