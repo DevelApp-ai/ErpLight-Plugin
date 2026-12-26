@@ -106,7 +106,10 @@ public class KnowledgeRetrievalServiceTests
         await using var harness = new Harness();
         await harness.IngestAsync("legal.contract:acme", "Supply Agreement ACME", KnowledgeSourceKind.Contract, ContractV1);
         await harness.IngestAsync("docs/sop-42.md", "Warehouse SOP 42", KnowledgeSourceKind.Sop, DeliverySop);
-        await harness.Ingest.SynchronizeDeletedAsync(new[] { "docs/sop-42.md" });
+
+        // The live set carries the contract only: the deletion sync marks
+        // every source whose key left the live set (the SOP) Deleted.
+        await harness.Ingest.SynchronizeDeletedAsync(new[] { "legal.contract:acme" });
 
         // Act
         var hits = await harness.Retrieval.SearchAsync("liability and delivery terms", 50);
