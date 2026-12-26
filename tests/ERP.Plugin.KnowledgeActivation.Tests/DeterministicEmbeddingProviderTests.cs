@@ -68,7 +68,7 @@ public class DeterministicEmbeddingProviderTests
         // Assert: L2 norm 1 (cosine similarity reduces to the dot
         // product, the retrieval contract of part 3).
         var norm = MathF.Sqrt(vector.Select(value => value * value).Sum());
-        Assert.Equal(1f, norm, 3);
+        Assert.Equal(1.0, (double)norm, 3);
     }
 
     [Fact]

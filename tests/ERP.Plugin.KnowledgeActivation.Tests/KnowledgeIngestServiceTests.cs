@@ -132,7 +132,7 @@ public class KnowledgeIngestServiceTests
 
         var chunks = await harness.Context.KnowledgeChunks.ToListAsync();
         Assert.All(chunks, chunk => Assert.Equal(2, chunk.SourceVersion));
-        Assert.All(chunks, chunk => Assert.False(oldChunks.Contains(chunk.Id)));
+        Assert.All(chunks, chunk => Assert.DoesNotContain(chunk.Id, oldChunks));
 
         // The runs stay as the audit trail: one per version.
         Assert.Equal(2, await harness.Context.IngestRuns.CountAsync());
