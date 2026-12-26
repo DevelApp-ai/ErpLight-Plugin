@@ -30,6 +30,10 @@
   <ItemGroup>
     <PackageReference Include="DevelApp.RuntimePluggableClassFactory.Interface" Version="2.1.22" />
     <PackageReference Include="DevelApp.Utility" Version="1.0.7" />
+    <!-- DevelApp.ai's own structure-aware chunker (Apache-2.0, org
+         decision #70): the same chunking the Legaldesk ingestion
+         pipeline uses (TDS v3.0 section 9.3, milestone M24 part 2). -->
+    <PackageReference Include="MarkdownStructureChunker" Version="1.1.6" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.0" />

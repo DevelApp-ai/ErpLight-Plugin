@@ -1,4 +1,7 @@
+using ERP.Plugin.KnowledgeActivation.Chunking;
 using ERP.Plugin.KnowledgeActivation.Data;
+using ERP.Plugin.KnowledgeActivation.Embedding;
+using ERP.Plugin.KnowledgeActivation.Ingestion;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,16 +17,18 @@ namespace ERP.Plugin.KnowledgeActivation;
 /// 9.3, milestone M24): the "activating knowledge" module that
 /// productizes the internal Legaldesk GraphRAG substrate inside the
 /// ErpLight PostgreSQL (pgvector + Apache AGE alongside EF Core).
-/// The module ships the data layer first (this part 1 of 5): the
-/// versioned knowledge sources, structure-aware chunks with
-/// pgvector-annotated embeddings, clause-level chunk links and
-/// ingest runs of its own PostgreSQL schema; the ingestion pipeline,
+/// The module carries the data layer (part 1: the versioned
+/// knowledge sources, structure-aware chunks with embeddings, the
+/// clause-level chunk links and the ingest runs of its own
+/// PostgreSQL schema) and the ingestion pipeline (this part 2: the
+/// structure-aware document chunker, the embedding providers, and
+/// the versioned ingest service with supersede and deletion sync);
 /// retrieval, the cited-answer query service and the MCP tool
 /// surface arrive in the later parts of the milestone. Contracts
-/// come first: a contract source anchors to the host's LegalContract
-/// register (milestone M16) through a logical Guid reference, never
-/// an FK across schemas. Persisting in the plugin's own PostgreSQL
-/// schema and exposed as JSON Schema via
+/// come first: a contract source anchors to the host's
+/// LegalContract register (milestone M16) through a logical Guid
+/// reference, never an FK across schemas. Persisting in the
+/// plugin's own PostgreSQL schema and exposed as JSON Schema via
 /// <see cref="KnowledgeActivationSchemaProvider"/>.
 /// </summary>
 public class KnowledgeActivationModule : IPluginModule, INavigationProvider, IDataModule
@@ -63,6 +68,25 @@ public class KnowledgeActivationModule : IPluginModule, INavigationProvider, IDa
         // gateway.
         services.AddSingleton<KnowledgeActivationSchemaProvider>();
         services.AddSingleton<ISchemaProvider>(provider => provider.GetRequiredService<KnowledgeActivationSchemaProvider>());
+
+        // Structure-aware document chunker (milestone M24 part 2): the
+        // domain wrapper over DevelApp.ai's own MarkdownStructureChunker
+        // (Apache-2.0, org decision #70), the same chunking the Legaldesk
+        // ingestion pipeline uses. Stateless singleton: the deterministic
+        // projection serves every caller.
+        services.AddSingleton<Chunking.KnowledgeDocumentChunker>();
+
+        // Embeddings (milestone M24 part 2): the deterministic provider is
+        // the default so ingestion and tests run everywhere with no model
+        // download and no randomness; the Z-13 rig swaps in the local ONNX
+        // vectorizer (multilingual-e5-large, the vector(1024) width the
+        // pgvector upgrade comment records) or a configured provider.
+        services.AddSingleton<Embedding.IEmbeddingProvider, Embedding.DeterministicEmbeddingProvider>();
+
+        // Versioned ingestion service (milestone M24 part 2): content-hash
+        // skip, supersede and deletion sync over the plugin's persistence
+        // schema. Scoped: it shares the DbContext lifetime.
+        services.AddScoped<Ingestion.KnowledgeIngestService>();
     }
 
     public void Configure(IApplicationBuilder app)
