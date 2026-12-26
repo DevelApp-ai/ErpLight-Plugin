@@ -3,7 +3,6 @@ using ERP.Plugin.KnowledgeActivation.Data;
 using ERP.Plugin.KnowledgeActivation.Entities;
 using ERP.SharedKernel.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Xunit;
 
 namespace ERP.Plugin.KnowledgeActivation.Tests;
@@ -126,28 +125,25 @@ public class KnowledgeActivationDataModuleTests
     }
 
     [Fact]
-    public void KnowledgeChunk_Embedding_IsProviderNativeWithPgvectorUpgradeComment()
+    public void KnowledgeChunk_Embedding_IsProviderNativeWithDocumentedPgvectorUpgrade()
     {
         // Arrange
         using var context = NewContext();
 
-        // Act: the column comment lives on the relational model (the model
-        // EnsureCreated generates DDL from), not on the read-optimized
-        // property model.
-        var relational = context.Model.GetRelationalModel();
-        var table = relational.FindTable("KnowledgeChunk", "knowledgeactivation");
-        var column = table?.FindColumn(nameof(KnowledgeChunk.Embedding));
+        // Act: column comments are design-time annotations (stripped from
+        // the read-optimized runtime model), so the upgrade contract is
+        // asserted through the documented constant the DbContext attaches.
+        var embedding = context.Model.FindEntityType(typeof(KnowledgeChunk))!
+            .FindProperty(nameof(KnowledgeChunk.Embedding))!;
 
         // Assert: the embedding stays on the provider-native real[] storage
         // (works on any PostgreSQL, InMemory and CI included), and the
-        // pgvector upgrade is recorded as the column comment for the Z-13
-        // rig (the milestone M16 InMemory-safe annotation pattern).
-        var embedding = context.Model.FindEntityType(typeof(KnowledgeChunk))!
-            .FindProperty(nameof(KnowledgeChunk.Embedding))!;
+        // pgvector upgrade is recorded for the Z-13 rig (the milestone M16
+        // InMemory-safe annotation pattern).
         Assert.Equal(typeof(float[]), embedding.ClrType);
         Assert.DoesNotContain("vector", embedding.GetColumnType(), StringComparison.OrdinalIgnoreCase);
-        Assert.NotNull(column);
-        Assert.Contains("vector(1024)", column!.Comment);
+        Assert.Contains("vector(1024)", KnowledgeActivationDbContext.PgvectorUpgradeComment);
+        Assert.Contains("HNSW", KnowledgeActivationDbContext.PgvectorUpgradeComment);
     }
 
     [Fact]

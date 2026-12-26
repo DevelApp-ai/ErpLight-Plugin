@@ -21,6 +21,16 @@ namespace ERP.Plugin.KnowledgeActivation.Data;
 /// </summary>
 public class KnowledgeActivationDbContext : DbContext
 {
+    /// <summary>
+    /// The pgvector upgrade recorded as the Embedding column comment: the
+    /// Z-13 rig ALTERs the column to vector(1024) with an HNSW
+    /// vector_cosine_ops index once the extension is live; the
+    /// provider-native real[] storage serves every PostgreSQL meanwhile
+    /// (the milestone M16 InMemory-safe annotation pattern).
+    /// </summary>
+    public const string PgvectorUpgradeComment =
+        "pgvector upgrade (Z-13 rig backlog): ALTER COLUMN \"Embedding\" TYPE vector(1024), HNSW index (vector_cosine_ops); provider-native real[] meanwhile (M24).";
+
     public KnowledgeActivationDbContext(DbContextOptions<KnowledgeActivationDbContext> options)
         : base(options)
     {
@@ -56,11 +66,11 @@ public class KnowledgeActivationDbContext : DbContext
             // real[] array, which works on any PostgreSQL, InMemory and CI
             // included; the pgvector upgrade (ALTER COLUMN to vector(1024)
             // with an HNSW vector_cosine_ops index) is recorded as the
-            // column comment and lands on the Z-13 rig, where Apache AGE
-            // mirrors the ChunkLink rows too. Retrieval (part 3) computes
-            // cosine similarity over the float[] in memory meanwhile.
-            entity.Property(chunk => chunk.Embedding)
-                .HasComment("pgvector upgrade (Z-13 rig backlog): ALTER COLUMN \"Embedding\" TYPE vector(1024), HNSW index (vector_cosine_ops); provider-native real[] meanwhile (M24).");
+            // column comment (see <see cref="PgvectorUpgradeComment"/>) and
+            // lands on the Z-13 rig, where Apache AGE mirrors the ChunkLink
+            // rows too. Retrieval (part 3) computes cosine similarity over
+            // the float[] in memory meanwhile.
+            entity.Property(chunk => chunk.Embedding).HasComment(PgvectorUpgradeComment);
 
             entity.Property(chunk => chunk.CleanTitle).HasMaxLength(300);
             entity.Property(chunk => chunk.Keywords).HasMaxLength(1000);
