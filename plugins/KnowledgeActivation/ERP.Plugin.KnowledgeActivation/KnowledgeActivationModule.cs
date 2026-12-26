@@ -1,9 +1,12 @@
+using ERP.Plugin.KnowledgeActivation.Answers;
 using ERP.Plugin.KnowledgeActivation.Chunking;
 using ERP.Plugin.KnowledgeActivation.Data;
 using ERP.Plugin.KnowledgeActivation.Embedding;
 using ERP.Plugin.KnowledgeActivation.Ingestion;
+using ERP.Plugin.KnowledgeActivation.Retrieval;
 using ERP.SharedKernel.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using DevelApp.Utility.Model;
@@ -20,18 +23,22 @@ namespace ERP.Plugin.KnowledgeActivation;
 /// The module carries the data layer (part 1: the versioned
 /// knowledge sources, structure-aware chunks with embeddings, the
 /// clause-level chunk links and the ingest runs of its own
-/// PostgreSQL schema) and the ingestion pipeline (this part 2: the
+/// PostgreSQL schema), the ingestion pipeline (part 2: the
 /// structure-aware document chunker, the embedding providers, and
-/// the versioned ingest service with supersede and deletion sync);
-/// retrieval, the cited-answer query service and the MCP tool
-/// surface arrive in the later parts of the milestone. Contracts
+/// the versioned ingest service with supersede and deletion sync)
+/// and the retrieval and answer surface (this part 3: cosine
+/// retrieval over the current corpus, the chunk link traversal,
+/// the citation assembler, the answer service with its synthesis
+/// abstraction, and the read-only knowledge endpoints); the Elsa
+/// workflows and the MCP tool surface arrive in the host parts of
+/// the milestone. Contracts
 /// come first: a contract source anchors to the host's
 /// LegalContract register (milestone M16) through a logical Guid
 /// reference, never an FK across schemas. Persisting in the
 /// plugin's own PostgreSQL schema and exposed as JSON Schema via
 /// <see cref="KnowledgeActivationSchemaProvider"/>.
 /// </summary>
-public class KnowledgeActivationModule : IPluginModule, INavigationProvider, IDataModule
+public class KnowledgeActivationModule : IPluginModule, INavigationProvider, IDataModule, IEndpointContributor
 {
     // IPluginModule properties (for backward compatibility)
     public string ModuleId => "KnowledgeActivation";
@@ -87,12 +94,38 @@ public class KnowledgeActivationModule : IPluginModule, INavigationProvider, IDa
         // skip, supersede and deletion sync over the plugin's persistence
         // schema. Scoped: it shares the DbContext lifetime.
         services.AddScoped<Ingestion.KnowledgeIngestService>();
+
+        // Retrieval service (milestone M24 part 3): cosine search over the
+        // ACTIVE sources' current versions plus the one-hop chunk link
+        // traversal. Scoped: it shares the DbContext lifetime.
+        services.AddScoped<KnowledgeRetrievalService>();
+
+        // Citation assembler (milestone M24 part 3): numbers and dedups the
+        // answer citations. Stateless singleton.
+        services.AddSingleton<CitationAssembler>();
+
+        // Answer synthesis (milestone M24 part 3): the deterministic
+        // extractive provider is the standalone default; the host (part 4)
+        // registers the Mistral or local OpenAI-compatible providers over it.
+        services.AddSingleton<IAnswerSynthesisProvider, DeterministicAnswerSynthesisProvider>();
+
+        // Answer service (milestone M24 part 3): the cited-answer query
+        // flow over retrieval, citations and synthesis. Scoped.
+        services.AddScoped<KnowledgeAnswerService>();
     }
 
     public void Configure(IApplicationBuilder app)
     {
         // Configure module-specific middleware or routes here
     }
+
+    // IEndpointContributor (TDS v2.0 §4.1/R3, milestone M9): read-only
+    // minimal-API endpoints over the plugin's persistence schema, mapped
+    // by the host into the /api/knowledgeactivation group which already
+    // requires the per-plugin authorization policy. The synthesized
+    // answers flow through the host workflows and the MCP tool surface
+    // (part 4), not through endpoints.
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => KnowledgeActivationApi.Map(endpoints);
 
     public async Task InitializeAsync(IServiceProvider serviceProvider)
     {
