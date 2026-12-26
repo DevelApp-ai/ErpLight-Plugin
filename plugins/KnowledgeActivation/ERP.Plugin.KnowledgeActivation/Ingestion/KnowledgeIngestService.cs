@@ -172,7 +172,13 @@ public sealed class KnowledgeIngestService
                 Keywords = Truncate(string.Join(";", plan.Keywords), 1000),
                 Citation = Truncate($"{source.Title}, {heading}", 400),
                 Content = plan.Content,
-                Embedding = await _embeddingProvider.EmbedAsync(plan.Content, cancellationToken),
+                // Heading-only chunks carry no body text (the outline lives
+                // in the structural edges), so the embedding falls back to
+                // the heading label; the heading chain of FirstNonBlank is
+                // never blank.
+                Embedding = await _embeddingProvider.EmbedAsync(
+                    FirstNonBlank(plan.Content, heading),
+                    cancellationToken),
             };
             chunks[plan.NodeId] = chunk;
             _database.KnowledgeChunks.Add(chunk);
