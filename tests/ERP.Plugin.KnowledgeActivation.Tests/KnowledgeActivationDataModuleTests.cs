@@ -3,6 +3,7 @@ using ERP.Plugin.KnowledgeActivation.Data;
 using ERP.Plugin.KnowledgeActivation.Entities;
 using ERP.SharedKernel.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Xunit;
 
 namespace ERP.Plugin.KnowledgeActivation.Tests;
@@ -130,8 +131,11 @@ public class KnowledgeActivationDataModuleTests
         // Arrange
         using var context = NewContext();
 
-        // Act
-        var embedding = context.Model.FindEntityType(typeof(KnowledgeChunk))!
+        // Act: the relational comment is a design-time annotation, so the
+        // design-time model serves it (the read-optimized runtime model
+        // does not carry relational comments).
+        var designModel = context.GetService<IDesignTimeModel>().Model;
+        var embedding = designModel.FindEntityType(typeof(KnowledgeChunk))!
             .FindProperty(nameof(KnowledgeChunk.Embedding))!;
 
         // Assert: the embedding stays on the provider-native real[] storage
