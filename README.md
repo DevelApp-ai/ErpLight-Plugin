@@ -18,12 +18,18 @@ tests/ERP.Plugin.<Name>.Tests/        xUnit tests (plain Assert, org rule)
 docs/<name>/                          per-plugin docs, feeds docs.erplight.org
 ```
 
-Sixteen modules ship today: Party, Products, Orders, Inventory, Finance,
-HR, Projects, ProfessionalServices, Manufacturing, FinancialServices,
-Insurance, HealthCare, Telecommunications, DigitalInfrastructure,
-ECommerce and Travel. The industry module
+Seventeen modules ship today: the sixteen industry modules Party,
+Products, Orders, Inventory, Finance, HR, Projects,
+ProfessionalServices, Manufacturing, FinancialServices, Insurance,
+HealthCare, Telecommunications, DigitalInfrastructure, ECommerce and
+Travel, plus the Knowledge Activation substrate module (TDS v3.0
+sections 6.9 and 9.3, milestone M24: the Legaldesk GraphRAG
+substrate, contracts-first with clause-level citations). The industry
+module
 template is frozen at [docs/Module-Template-v1.md](docs/Module-Template-v1.md)
-(M19, TDS v3.0 section 7.1): new industry modules follow it end to end.
+(M19, TDS v3.0 section 7.1): new industry modules follow it end to
+end; the Knowledge Activation module follows the substrate design of
+TDS v3.0 section 9 instead.
 
 Plugins reference the published `DevelApp.ErpLight.SharedKernel` NuGet package
 (the contract), not a project reference. Each plugin is packed, signed (Certum,
