@@ -1,4 +1,4 @@
-# Scheduled hosted-availability probe for the v5 local-primary race pairs.
+successfully downloaded text file (SHA: 30628e1d71d216d9156180474976e02d966f6fc0)# Scheduled hosted-availability probe for the v5 local-primary race pairs.
 # While the org's hosted Actions minutes are exhausted, every ubuntu-latest
 # job fails at the orchestrator with "The job was not started because an
 # Actions budget is preventing further use." - and shows red in PR checks.
@@ -38,3 +38,4 @@ jobs:
 
 # drain-probe comment-commit (2026-12-27): fresh head so the pull_request
 # reconciler re-settles the all_ok status after the board completed.
+# drain 2026-12-27T11:05Z: comment-only nudge to re-trigger the all_ok reconciler
